@@ -119,6 +119,7 @@ export interface VenueEvent {
   status: EventStatus;
   venueId: string;
   image?: string;
+  createdAt: string;
 }
 
 export interface Game {

@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
+import { useSuperAdminScopeStore } from "@/stores/super-admin-scope-store";
 import {
   Activity,
   CalendarDays,
@@ -40,16 +41,58 @@ const QUICK_ACTIONS = [
 export default function DashboardPage() {
   const user = useAuthStore((s) => s.user);
   const venueScope = useAuthStore((s) => s.venueScope);
-  const scope = venueScope();
+
+  const selectedVenueId = useSuperAdminScopeStore(
+    (s) => s.selectedVenueId
+  );
+
+  const fromDate = useSuperAdminScopeStore(
+    (s) => s.fromDate
+  );
+
+  const toDate = useSuperAdminScopeStore(
+    (s) => s.toDate
+  );
+
+  const isSuperAdmin = user?.role === "super_admin";
+
+  const scope = isSuperAdmin
+    ? selectedVenueId
+    : venueScope();
+
+  const activeFromDate = isSuperAdmin ? fromDate : "";
+  const activeToDate = isSuperAdmin ? toDate : "";
 
   const stats = useQuery({
-    queryKey: ["dashboard-stats", scope],
-    queryFn: () => dashboardService.stats(scope),
+    queryKey: [
+      "dashboard-stats",
+      scope,
+      activeFromDate,
+      activeToDate,
+    ],
+
+    queryFn: () =>
+      dashboardService.stats(
+        scope,
+        activeFromDate,
+        activeToDate
+      ),
   });
 
   const activity = useQuery({
-    queryKey: ["dashboard-activity", scope],
-    queryFn: () => dashboardService.activity(scope),
+    queryKey: [
+      "dashboard-activity",
+      scope,
+      activeFromDate,
+      activeToDate,
+    ],
+
+    queryFn: () =>
+      dashboardService.activity(
+        scope,
+        activeFromDate,
+        activeToDate
+      ),
   });
 
   const analytics = useQuery({
